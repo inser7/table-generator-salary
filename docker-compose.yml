@@ -1,0 +1,59 @@
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    command: npm run start:api
+    volumes:
+      - .:/app
+      - node_modules:/app/node_modules
+      - ./data:/data
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      DATA_DIR: /data
+      PORT: "3000"
+      NODE_ENV: development
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
+
+  dev:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    depends_on:
+      - api
+    ports:
+      - "${APP_PORT:-5180}:5173"
+    volumes:
+      - .:/app
+      - node_modules:/app/node_modules
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      VITE_API_PROXY_TARGET: http://api:3000
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: ai-table-generator:prod
+    pull_policy: build
+    ports:
+      - "${APP_PORT:-8089}:3000"
+    volumes:
+      - ./data:/data
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      DATA_DIR: /data
+      PORT: "3000"
+      NODE_ENV: production
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
+    profiles:
+      - prod
+
+volumes:
+  node_modules:

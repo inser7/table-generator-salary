@@ -1,0 +1,30 @@
+---
+description: Docker-only workflow for ai-table-generator
+globs:
+alwaysApply: true
+---
+
+# Docker: не запускать npm на хосте
+
+В этом репозитории **не использовать** локальный `npm`/`node` с машины разработчика для install, dev, build и test.
+
+Исключения: `git`, `docker` / `docker compose`, `make`.
+
+## Команды
+
+```bash
+make run         # или ./scripts/run.sh — api + vite
+make rebuild     # пересборка без кеша + тесты + запуск
+make test
+make logs
+make prod        # production-образ (API + static)
+make down
+make install-deps  # обновить package-lock только в Docker
+```
+
+Перед dev/prod при необходимости: `docker compose ps`, при смене `package.json` — `make up` (пересборка).
+
+## Запрещено
+
+- `npm install`, `npm run dev`, `npm test` напрямую на хосте как основной поток.
+- Предлагать установить Node на macOS для этого проекта.
