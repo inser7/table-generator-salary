@@ -12,6 +12,7 @@ import {
   clearHistory,
 } from './db.js';
 import { verifyParsingWithAi } from './verify.js';
+import { fetchOpenRouterModels } from './openrouter-models.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.join(__dirname, '..');
@@ -97,6 +98,16 @@ app.post('/api/history', (req, res) => {
 app.delete('/api/history', (_req, res) => {
   clearHistory();
   res.status(204).end();
+});
+
+app.get('/api/openrouter/models', async (_req, res) => {
+  try {
+    const settings = getSettings();
+    const models = await fetchOpenRouterModels(settings.openrouterApiKey);
+    res.json({ models });
+  } catch (error) {
+    res.status(502).json({ message: error.message || 'Failed to load models' });
+  }
 });
 
 app.post('/api/verify', async (req, res) => {

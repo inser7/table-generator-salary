@@ -9,6 +9,9 @@ import {
 describe('parseDurationToMinutes', () => {
   it('parses mixed formats', () => {
     expect(parseDurationToMinutes('2 часа 10 минут')).toBe(130);
+    expect(parseDurationToMinutes('2 ч 30 мин')).toBe(150);
+    expect(parseDurationToMinutes('1 ч 40 мин')).toBe(100);
+    expect(parseDurationToMinutes('3 ч 30 мин')).toBe(210);
     expect(parseDurationToMinutes('1 час')).toBe(60);
     expect(parseDurationToMinutes('1,5 часа')).toBe(90);
     expect(parseDurationToMinutes('45 мин')).toBe(45);

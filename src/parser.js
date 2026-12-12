@@ -1,5 +1,8 @@
 const ENTRY_RE = /^(\d{1,2})\.(\d{1,2})\.(\d{4})\s*[-–—]\s*(.+)$/u;
 
+/** «час», «часа», «часов» или кратко «ч» */
+const HOUR_UNIT = 'ч(?:ас(?:а|ов)?)?';
+
 /**
  * @param {string} tail
  * @returns {number} minutes
@@ -10,20 +13,22 @@ export function parseDurationToMinutes(tail) {
   let matched = false;
 
   const compound = normalized.match(
-    /^(\d+)\s*час(?:а|ов)?\s+(\d+)\s*мин(?:ут(?:а|ы)?)?/u,
+    new RegExp(`^(\\d+)\\s*${HOUR_UNIT}\\s+(\\d+)\\s*мин(?:ут(?:а|ы)?)?`, 'u'),
   );
   if (compound) {
     return Number(compound[1]) * 60 + Number(compound[2]);
   }
 
-  const fractional = normalized.match(/(\d+[,.]\d+)\s*час(?:а|ов)?/u);
+  const fractional = normalized.match(
+    new RegExp(`(\\d+[,\\.]\\d+)\\s*${HOUR_UNIT}`, 'u'),
+  );
   if (fractional) {
     minutes += Math.round(Number(fractional[1].replace(',', '.')) * 60);
     matched = true;
     normalized = normalized.replace(fractional[0], '').trim();
   }
 
-  const wholeHours = normalized.match(/(\d+)\s*час(?:а|ов)?/u);
+  const wholeHours = normalized.match(new RegExp(`(\\d+)\\s*${HOUR_UNIT}`, 'u'));
   if (wholeHours) {
     minutes += Number(wholeHours[1]) * 60;
     matched = true;

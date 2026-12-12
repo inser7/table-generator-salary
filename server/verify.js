@@ -18,12 +18,24 @@ const schema = {
           },
           message: { type: 'string' },
           source_hint: { type: 'string' },
+          entry_date: { type: 'string' },
+          parsed_row_index: { type: 'integer' },
         },
-        required: ['kind', 'message', 'source_hint'],
+        required: ['kind', 'message', 'source_hint', 'entry_date', 'parsed_row_index'],
       },
     },
+    ai_totals: {
+      type: 'object',
+      additionalProperties: false,
+      properties: {
+        entry_count: { type: 'integer' },
+        total_minutes: { type: 'integer' },
+        total_duration_label: { type: 'string' },
+      },
+      required: ['entry_count', 'total_minutes', 'total_duration_label'],
+    },
   },
-  required: ['ok', 'summary', 'issues'],
+  required: ['ok', 'summary', 'issues', 'ai_totals'],
 };
 
 export async function verifyParsingWithAi({
@@ -50,10 +62,13 @@ ${JSON.stringify({ rows: parsedRows, totals }, null, 2)}
 
 Правила:
 - Каждая запись в исходнике начинается со строки «ДД.ММ.ГГГГ -/— время», дальше описание до следующей такой строки.
-- Время может быть: «2 часа», «45 мин», «2 часа 10 минут», «1,5 часа».
+- Время может быть: «2 часа», «2 ч», «45 мин», «2 ч 30 мин», «2 часа 10 минут», «1,5 часа».
 - Сверь число записей, даты, длительность (в минутах) и что описание не обрезано и не склеено.
+- Отдельно пересчитай из исходного текста все записи и сумму минут; заполни ai_totals (total_duration_label по-русски, например «14 ч 40 мин»).
+- wrong_duration ставь только если ожидаемые и фактические минуты реально различаются; если числа совпадают — issue не добавляй.
 - ok=true только если существенных расхождений нет.
-- issues — конкретные расхождения на русском.`;
+- issues — конкретные расхождения на русском.
+- Для каждого issue: source_hint — цитата из исходника (лучше полная строка «ДД.ММ.ГГГГ — время»); entry_date — дата этой записи или ""; parsed_row_index — номер объекта в rows (1..N) или 0, если ко всей таблице.`;
 
   const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
     method: 'POST',

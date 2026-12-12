@@ -68,6 +68,10 @@ export async function verifyParsingRemote(body) {
   });
 }
 
+export async function fetchOpenRouterModelsRemote() {
+  return request('/api/openrouter/models');
+}
+
 function blobToBase64(blob) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();

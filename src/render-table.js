@@ -1,11 +1,13 @@
 /**
  * @param {ReturnType<import('./parser.js').buildTableModel>} model
+ * @param {{ highlightRowIndexes?: Set<number> | number[], highlightTotals?: boolean }} [opts]
  */
-export function renderTableHtml(model) {
+export function renderTableHtml(model, opts) {
+  const highlightRows = new Set(opts?.highlightRowIndexes ?? []);
   const body = model.rows
     .map(
       (row, index) => `
-    <tr class="${index % 2 === 0 ? 'row-even' : 'row-odd'}">
+    <tr class="${index % 2 === 0 ? 'row-even' : 'row-odd'}${highlightRows.has(index) ? ' row-verify-issue' : ''}" data-row-index="${index}">
       <td class="col-date">${escapeHtml(row.date)}</td>
       <td class="col-desc">${escapeHtml(row.description)}</td>
       <td class="col-hours">${escapeHtml(row.hoursLabel)}</td>
@@ -31,7 +33,7 @@ export function renderTableHtml(model) {
           ${body}
         </tbody>
         <tfoot>
-          <tr>
+          <tr class="${opts?.highlightTotals ? 'row-verify-issue' : ''}">
             <td colspan="2" class="total-label">Итого:</td>
             <td>${escapeHtml(model.totalDurationLabel)}</td>
             <td></td>
