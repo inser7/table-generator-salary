@@ -13,6 +13,9 @@ describe('parseDurationToMinutes', () => {
     expect(parseDurationToMinutes('2 ч 30 мин')).toBe(150);
     expect(parseDurationToMinutes('1 ч 40 мин')).toBe(100);
     expect(parseDurationToMinutes('3 ч 30 мин')).toBe(210);
+    expect(parseDurationToMinutes('1:30')).toBe(90);
+    expect(parseDurationToMinutes('0:45')).toBe(45);
+    expect(parseDurationToMinutes('2:00')).toBe(120);
     expect(parseDurationToMinutes('1 час')).toBe(60);
     expect(parseDurationToMinutes('1,5 часа')).toBe(90);
     expect(parseDurationToMinutes('45 мин')).toBe(45);

@@ -12,6 +12,16 @@ export function parseDurationToMinutes(tail) {
   let minutes = 0;
   let matched = false;
 
+  const clock = normalized.match(/^(\d+):(\d{1,2})$/u);
+  if (clock) {
+    const hours = Number(clock[1]);
+    const mins = Number(clock[2]);
+    if (mins >= 60) {
+      throw new Error(`Не удалось разобрать длительность: «${tail}»`);
+    }
+    return hours * 60 + mins;
+  }
+
   const compound = normalized.match(
     new RegExp(`^(\\d+)\\s*${HOUR_UNIT}\\s+(\\d+)\\s*мин(?:ут(?:а|ы)?)?`, 'u'),
   );
