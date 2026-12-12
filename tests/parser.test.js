@@ -4,6 +4,7 @@ import {
   parseWorkLog,
   buildTableModel,
   formatHoursColumn,
+  formatReportPeriod,
 } from '../src/parser.js';
 
 describe('parseDurationToMinutes', () => {
@@ -16,6 +17,18 @@ describe('parseDurationToMinutes', () => {
     expect(parseDurationToMinutes('1,5 часа')).toBe(90);
     expect(parseDurationToMinutes('45 мин')).toBe(45);
     expect(parseDurationToMinutes('15 минут')).toBe(15);
+  });
+});
+
+describe('formatReportPeriod', () => {
+  it('builds range and single-day labels', () => {
+    expect(
+      formatReportPeriod([
+        { date: '25.11.2026' },
+        { date: '13.11.2026' },
+      ]).periodLabel,
+    ).toBe('13.11.2026 — 25.11.2026');
+    expect(formatReportPeriod([{ date: '07.12.2026' }]).periodLabel).toBe('07.12.2026');
   });
 });
 

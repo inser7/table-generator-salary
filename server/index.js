@@ -73,6 +73,9 @@ app.post('/api/history', (req, res) => {
     rowCount,
     totalMinutes,
     totalAmount,
+    periodFrom,
+    periodTo,
+    periodLabel,
     imageBase64,
     imageMime,
   } = req.body ?? {};
@@ -89,6 +92,9 @@ app.post('/api/history', (req, res) => {
     rowCount,
     totalMinutes,
     totalAmount,
+    periodFrom,
+    periodTo,
+    periodLabel,
     imageMime: imageMime || 'image/png',
     imageBuffer,
   });

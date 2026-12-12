@@ -1,5 +1,5 @@
 import html2canvas from 'html2canvas';
-import { parseWorkLog, buildTableModel } from './parser.js';
+import { parseWorkLog, buildTableModel, formatReportPeriod } from './parser.js';
 import { renderTableHtml } from './render-table.js';
 import {
   saveHistoryEntry,
@@ -422,12 +422,16 @@ async function saveToHistory() {
     return;
   }
   const blob = await capturePngBlob();
+  const period = formatReportPeriod(currentModel.rows);
   const saved = await saveHistoryEntry({
     sourceText: currentSource,
     ratePerHour: currentModel.ratePerHour,
     rowCount: currentModel.rows.length,
     totalMinutes: currentModel.totalMinutes,
     totalAmount: currentModel.totalAmount,
+    periodFrom: period.periodFrom,
+    periodTo: period.periodTo,
+    periodLabel: period.periodLabel,
     imageBlob: blob,
   });
   document.querySelector('#parse-status').textContent += ` · Сохранено в историю (${saved.id.slice(0, 8)}…)`;
@@ -551,12 +555,15 @@ async function refreshHistory() {
     btn.className = 'history-item';
     const date = new Date(item.createdAt).toLocaleString('ru-RU');
     const imageUrl = historyImageUrl(item.id);
+    const periodTitle = item.periodLabel
+      ? `Отчёт за ${escapeHtml(item.periodLabel)}`
+      : 'Период не указан';
     btn.innerHTML = `
       <img src="${imageUrl}" alt="" loading="lazy" />
       <div>
-        <strong>${item.rowCount} строк · ${item.totalAmount.toLocaleString('ru-RU')} ₽</strong>
-        <div class="history-meta">${date} · ставка ${item.ratePerHour} ₽/ч</div>
-        <div class="history-meta">${escapeHtml(item.sourcePreview)}</div>
+        <strong>${periodTitle}</strong>
+        <div class="history-meta">${item.rowCount} строк · ${item.totalAmount.toLocaleString('ru-RU')} ₽ · ставка ${item.ratePerHour} ₽/ч</div>
+        <div class="history-meta">Сохранено: ${date}</div>
       </div>`;
     btn.addEventListener('click', () => {
       window.open(imageUrl, '_blank');

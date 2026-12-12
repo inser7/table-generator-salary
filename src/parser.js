@@ -59,6 +59,41 @@ export function formatHoursColumn(totalMinutes) {
 }
 
 /**
+ * @param {string} ddMmYyyy
+ * @returns {number | null}
+ */
+function parseRuDateParts(ddMmYyyy) {
+  const match = String(ddMmYyyy).trim().match(/^(\d{2})\.(\d{2})\.(\d{4})$/u);
+  if (!match) {
+    return null;
+  }
+  const [, d, m, y] = match;
+  const time = Date.UTC(Number(y), Number(m) - 1, Number(d));
+  return Number.isFinite(time) ? time : null;
+}
+
+/**
+ * @param {Array<{ date: string }>} rows
+ * @returns {{ periodFrom: string, periodTo: string, periodLabel: string }}
+ */
+export function formatReportPeriod(rows) {
+  const stamps = rows
+    .map((row) => ({ date: row.date, t: parseRuDateParts(row.date) }))
+    .filter((entry) => entry.t != null)
+    .sort((a, b) => a.t - b.t);
+
+  if (stamps.length === 0) {
+    return { periodFrom: '', periodTo: '', periodLabel: '' };
+  }
+
+  const periodFrom = stamps[0].date;
+  const periodTo = stamps[stamps.length - 1].date;
+  const periodLabel = periodFrom === periodTo ? periodFrom : `${periodFrom} — ${periodTo}`;
+
+  return { periodFrom, periodTo, periodLabel };
+}
+
+/**
  * @param {number} totalMinutes
  * @returns {string}
  */

@@ -35,6 +35,15 @@ export function initDb(dataDir) {
     CREATE INDEX IF NOT EXISTS history_created_at_idx ON history(created_at DESC);
   `);
 
+  const historyCols = db.prepare('PRAGMA table_info(history)').all();
+  if (!historyCols.some((col) => col.name === 'period_from')) {
+    db.exec(`
+      ALTER TABLE history ADD COLUMN period_from TEXT NOT NULL DEFAULT '';
+      ALTER TABLE history ADD COLUMN period_to TEXT NOT NULL DEFAULT '';
+      ALTER TABLE history ADD COLUMN period_label TEXT NOT NULL DEFAULT '';
+    `);
+  }
+
   const row = db.prepare('SELECT id FROM settings WHERE id = 1').get();
   if (!row) {
     db.prepare(
@@ -87,6 +96,9 @@ export function listHistory() {
       row_count AS rowCount,
       total_minutes AS totalMinutes,
       total_amount AS totalAmount,
+      period_from AS periodFrom,
+      period_to AS periodTo,
+      period_label AS periodLabel,
       substr(source_text, 1, 240) AS sourcePreview
     FROM history
     ORDER BY datetime(created_at) DESC
@@ -112,6 +124,9 @@ export function insertHistory({
   rowCount,
   totalMinutes,
   totalAmount,
+  periodFrom,
+  periodTo,
+  periodLabel,
   imageMime,
   imageBuffer,
 }) {
@@ -122,8 +137,9 @@ export function insertHistory({
   database.prepare(`
     INSERT INTO history (
       id, created_at, source_text, rate_per_hour, row_count,
-      total_minutes, total_amount, image_mime, image_blob
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+      total_minutes, total_amount, period_from, period_to, period_label,
+      image_mime, image_blob
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
   `).run(
     id,
     createdAt,
@@ -132,6 +148,9 @@ export function insertHistory({
     rowCount,
     totalMinutes,
     totalAmount,
+    String(periodFrom ?? ''),
+    String(periodTo ?? ''),
+    String(periodLabel ?? ''),
     imageMime,
     imageBuffer,
   );
