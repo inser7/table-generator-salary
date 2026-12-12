@@ -20,13 +20,20 @@ export function renderTableHtml(model, opts) {
   return `
     <div class="report-sheet" id="report-capture-root">
       <table class="report-table">
+        <colgroup>
+          <col class="col-date" />
+          <col class="col-desc" />
+          <col class="col-hours" />
+          <col class="col-rate" />
+          <col class="col-amount" />
+        </colgroup>
         <thead>
           <tr>
-            <th>Дата</th>
-            <th>Работа / Описание</th>
-            <th>Часы</th>
-            <th>Ставка</th>
-            <th>Сумма (₽)</th>
+            <th class="col-date">Дата</th>
+            <th class="col-desc">Работа / Описание</th>
+            <th class="col-hours">Часы</th>
+            <th class="col-rate">Ставка</th>
+            <th class="col-amount">Сумма (₽)</th>
           </tr>
         </thead>
         <tbody>
@@ -35,9 +42,9 @@ export function renderTableHtml(model, opts) {
         <tfoot>
           <tr class="${opts?.highlightTotals ? 'row-verify-issue' : ''}">
             <td colspan="2" class="total-label">Итого:</td>
-            <td>${escapeHtml(model.totalDurationLabel)}</td>
-            <td></td>
-            <td>${escapeHtml(model.totalAmountLabel)}</td>
+            <td class="col-hours">${escapeHtml(model.totalDurationLabel)}</td>
+            <td class="col-rate"></td>
+            <td class="col-amount">${escapeHtml(model.totalAmountLabel)}</td>
           </tr>
         </tfoot>
       </table>

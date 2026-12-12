@@ -323,7 +323,7 @@ button.danger:not(:disabled):hover {
 }
 
 .report-table .col-date {
-  width: 92px;
+  width: 86px;
   text-align: center;
 }
 
@@ -331,11 +331,37 @@ button.danger:not(:disabled):hover {
   width: auto;
 }
 
-.report-table .col-hours,
-.report-table .col-rate,
-.report-table .col-amount {
-  width: 96px;
+.report-table .col-hours {
+  width: 92px;
   text-align: center;
+  padding-left: 4px;
+  padding-right: 4px;
+  white-space: nowrap;
+}
+
+.report-table .col-rate {
+  width: 74px;
+  text-align: center;
+  padding-left: 4px;
+  padding-right: 4px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.report-table .col-amount {
+  width: 88px;
+  text-align: center;
+  padding-left: 4px;
+  padding-right: 4px;
+  white-space: nowrap;
+}
+
+.report-table thead .col-hours,
+.report-table thead .col-rate,
+.report-table thead .col-amount {
+  font-size: 13px;
+  padding-left: 4px;
+  padding-right: 4px;
 }
 
 .report-table .row-even td {

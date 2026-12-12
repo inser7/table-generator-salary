@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import Database from 'better-sqlite3';
 import { randomUUID } from 'node:crypto';
+import { backfillHistoryPeriods, periodFromSourceText } from './history-period.js';
 
 const MAX_HISTORY = 80;
 const DEFAULT_MODEL = 'google/gemini-2.5-flash-lite';
@@ -43,6 +44,7 @@ export function initDb(dataDir) {
       ALTER TABLE history ADD COLUMN period_label TEXT NOT NULL DEFAULT '';
     `);
   }
+  backfillHistoryPeriods(db);
 
   const row = db.prepare('SELECT id FROM settings WHERE id = 1').get();
   if (!row) {
@@ -88,7 +90,7 @@ export function saveSettings({ ratePerHour, openrouterApiKey, verifyModel }) {
 }
 
 export function listHistory() {
-  return getDb().prepare(`
+  const rows = getDb().prepare(`
     SELECT
       id,
       created_at AS createdAt,
@@ -99,11 +101,44 @@ export function listHistory() {
       period_from AS periodFrom,
       period_to AS periodTo,
       period_label AS periodLabel,
-      substr(source_text, 1, 240) AS sourcePreview
+      source_text AS sourceText
     FROM history
     ORDER BY datetime(created_at) DESC
     LIMIT ?
   `).all(MAX_HISTORY);
+
+  const database = getDb();
+  const updatePeriod = database.prepare(`
+    UPDATE history
+    SET period_from = ?, period_to = ?, period_label = ?
+    WHERE id = ?
+  `);
+
+  return rows.map((row) => {
+    let { periodFrom, periodTo, periodLabel } = row;
+    if (!periodLabel?.trim()) {
+      const period = periodFromSourceText(row.sourceText);
+      periodFrom = period.periodFrom;
+      periodTo = period.periodTo;
+      periodLabel = period.periodLabel;
+      if (periodLabel) {
+        updatePeriod.run(periodFrom, periodTo, periodLabel, row.id);
+      }
+    }
+
+    return {
+      id: row.id,
+      createdAt: row.createdAt,
+      ratePerHour: row.ratePerHour,
+      rowCount: row.rowCount,
+      totalMinutes: row.totalMinutes,
+      totalAmount: row.totalAmount,
+      periodFrom,
+      periodTo,
+      periodLabel,
+      sourcePreview: row.sourceText.slice(0, 240),
+    };
+  });
 }
 
 export function getHistoryImage(id) {
@@ -134,6 +169,16 @@ export function insertHistory({
   const createdAt = new Date().toISOString();
   const database = getDb();
 
+  let resolvedFrom = periodFrom;
+  let resolvedTo = periodTo;
+  let resolvedLabel = periodLabel;
+  if (!resolvedLabel?.trim()) {
+    const period = periodFromSourceText(sourceText);
+    resolvedFrom = period.periodFrom;
+    resolvedTo = period.periodTo;
+    resolvedLabel = period.periodLabel;
+  }
+
   database.prepare(`
     INSERT INTO history (
       id, created_at, source_text, rate_per_hour, row_count,
@@ -148,9 +193,9 @@ export function insertHistory({
     rowCount,
     totalMinutes,
     totalAmount,
-    String(periodFrom ?? ''),
-    String(periodTo ?? ''),
-    String(periodLabel ?? ''),
+    String(resolvedFrom ?? ''),
+    String(resolvedTo ?? ''),
+    String(resolvedLabel ?? ''),
     imageMime,
     imageBuffer,
   );
