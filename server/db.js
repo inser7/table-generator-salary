@@ -3,6 +3,7 @@ import path from 'node:path';
 import Database from 'better-sqlite3';
 import { randomUUID } from 'node:crypto';
 import { backfillHistoryPeriods, periodFromSourceText } from './history-period.js';
+import { sanitizeVerifyModel } from './verify-model.js';
 
 const MAX_HISTORY = 80;
 const DEFAULT_MODEL = 'google/gemini-2.5-flash-lite';
@@ -67,10 +68,14 @@ export function getSettings() {
   const row = getDb().prepare(
     'SELECT rate_per_hour AS ratePerHour, openrouter_api_key AS openrouterApiKey, verify_model AS verifyModel FROM settings WHERE id = 1',
   ).get();
-  return row ?? {
+  const settings = row ?? {
     ratePerHour: 1500,
     openrouterApiKey: '',
     verifyModel: DEFAULT_MODEL,
+  };
+  return {
+    ...settings,
+    verifyModel: sanitizeVerifyModel(settings.verifyModel),
   };
 }
 
@@ -84,7 +89,7 @@ export function saveSettings({ ratePerHour, openrouterApiKey, verifyModel }) {
   `).run(
     Math.max(0, Number(ratePerHour) || 0),
     String(openrouterApiKey ?? ''),
-    String(verifyModel || DEFAULT_MODEL),
+    sanitizeVerifyModel(verifyModel),
   );
   return getSettings();
 }

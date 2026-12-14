@@ -1,4 +1,5 @@
 import { DEFAULT_MODEL } from './db.js';
+import { sanitizeVerifyModel } from './verify-model.js';
 
 const schema = {
   type: 'object',
@@ -45,7 +46,7 @@ export async function verifyParsingWithAi({
   parsedRows,
   totals,
 }) {
-  const chosenModel = model?.trim() || DEFAULT_MODEL;
+  const chosenModel = sanitizeVerifyModel(model);
   if (!apiKey) {
     throw new Error('Укажите OpenRouter API key в настройках.');
   }
@@ -101,7 +102,11 @@ ${JSON.stringify({ rows: parsedRows, totals }, null, 2)}
 
   if (!response.ok) {
     const body = await response.text();
-    throw new Error(`OpenRouter ${response.status}: ${body.slice(0, 400)}`);
+    const suffix =
+      response.status === 503
+        ? ' Провайдер модели временно недоступен — выберите google/gemini-2.5-flash-lite и повторите через минуту.'
+        : '';
+    throw new Error(`OpenRouter ${response.status}: ${body.slice(0, 280)}${suffix}`);
   }
 
   const data = await response.json();

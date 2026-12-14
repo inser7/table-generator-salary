@@ -135,6 +135,11 @@ function mount() {
 /** @type {Array<{ id: string, name: string, compactPriceLabel: string, priceLabel: string }>} */
 let verifyModelCatalog = [];
 
+function isBlockedVerifyModel(modelId) {
+  const id = modelId?.trim() || '';
+  return id.includes(':free') || id === 'openrouter/free' || id.startsWith('openrouter/');
+}
+
 function shortModelName(name) {
   const idx = name.indexOf(':');
   const tail = idx >= 0 ? name.slice(idx + 1).trim() : name.trim();
@@ -162,10 +167,13 @@ function renderVerifyModelSelect(selectedId) {
     return;
   }
 
-  const chosen = selectedId?.trim() || settings.verifyModel || DEFAULT_MODEL;
+  let chosen = selectedId?.trim() || settings.verifyModel || DEFAULT_MODEL;
+  if (isBlockedVerifyModel(chosen)) {
+    chosen = DEFAULT_MODEL;
+  }
   const ids = new Set(verifyModelCatalog.map((m) => m.id));
   const options = [...verifyModelCatalog];
-  if (chosen && !ids.has(chosen)) {
+  if (chosen && !ids.has(chosen) && !isBlockedVerifyModel(chosen)) {
     options.unshift({
       id: chosen,
       name: chosen,
